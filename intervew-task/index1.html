@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      body {
+        background-color: #1e1e1e;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .code-container {
+        width: 500px;
+        background: #2d2d2d;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+        font-family: "Courier New", Courier, monospace;
+      }
+
+      .header {
+        background: #3d3d3d;
+        padding: 10px;
+        display: flex;
+        gap: 8px;
+      }
+
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+
+      .red {
+        background: #ff5f56;
+      }
+      .yellow {
+        background: #ffbd2e;
+      }
+      .green {
+        background: #27c93f;
+      }
+
+      pre {
+        color: #f8f8f2;
+        padding: 20px;
+        margin: 0;
+        white-space: pre-wrap;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      /* Cursor blink effect */
+      pre::after {
+        content: "|";
+        animation: blink 0.7s infinite;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="code-container">
+      <div class="header">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <pre id="typewriter"></pre>
+    </div>
+    <script>
+      const codeText = `function helloWorld() {
+  console.log("Hello, Gemini!");
+  const status = "Coding is Fun!";
+  return status;
+}
+
+// Let's build something amazing!`;
+
+      const typewriterElement = document.getElementById("typewriter");
+      let index = 0;
+
+      function playAnimation() {
+        if (index < codeText.length) {
+          typewriterElement.textContent += codeText.charAt(index);
+          index++;
+          setTimeout(playAnimation, 50); // টাইপিং স্পিড (ms)
+        }
+      }
+
+      playAnimation();
+    </script>
+  </body>
+</html>

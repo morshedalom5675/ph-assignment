@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+      .beaker {
+        width: 200px;
+        height: 350px;
+        border: 3px solid #ccc;
+        border-radius: 0 0 20px 20px;
+        position: relative;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      #water {
+        width: 100%;
+        height: 100%;
+        background-color: transparent;
+        transition: background-color 5s ease;
+      }
+
+      .particle {
+        width: 5px;
+        height: 5px;
+        background-color: #800080;
+        border-radius: 50%;
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+      }
+      button {
+        background-color: purple;
+        margin-top: 50px;
+        color: white;
+        font-size: 16px;
+        border: none;
+        padding: 18px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      button:hover {
+        background-color: darkmagenta;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="beaker">
+      <div id="water"></div>
+      <div id="particles-container"></div>
+      <div class="solid-kmno4"></div>
+    </div>
+    <button onclick="startDiffusion()">Start Experiment</button>
+    <script>
+      function startDiffusion() {
+        const container = document.getElementById("particles-container");
+        const water = document.getElementById("water");
+
+        water.style.backgroundColor = "rgba(255, 20, 147, 0.3)";
+
+        for (let i = 0; i < 50; i++) {
+          let dot = document.createElement("div");
+          dot.className = "particle";
+          container.appendChild(dot);
+
+          dot.animate(
+            [
+              { transform: "translate(0, 0)", opacity: 1 },
+              {
+                transform: `translate(${(Math.random() - 0.5) * 100}px, -${Math.random() * 200}px)`,
+                opacity: 0,
+              },
+            ],
+            {
+              duration: 3000 + Math.random() * 2000,
+              iterations: Infinity,
+            },
+          );
+        }
+      }
+    </script>
+  </body>
+</html>

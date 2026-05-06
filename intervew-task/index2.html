@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="google" content="notranslate" />
+    <title>KMnO4 বাস্তবসম্মত ব্যাপন পরীক্ষা</title>
+    <style>
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        background-color: #f8f9fa;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+      }
+
+      .container {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        width: 450px;
+      }
+
+      /* হেডলাইন স্টাইল */
+      .header-section {
+        margin-bottom: 20px;
+      }
+
+      h1 {
+        color: #2c3e50;
+        font-size: 24px;
+        margin: 0;
+        padding-bottom: 5px;
+        border-bottom: 2px solid #ff69b4;
+        display: inline-block;
+      }
+
+      .sub-title {
+        color: #7f8c8d;
+        font-size: 14px;
+        margin-top: 8px;
+        font-weight: normal;
+      }
+
+      .tube-container {
+        position: relative;
+        margin-top: 130px;
+        margin-bottom: 30px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .beaker {
+        width: 42px;
+        height: 52px;
+        border: 2px solid #666;
+        border-radius: 4px 4px 12px 12px;
+        position: absolute;
+        top: -125px;
+        right: -60px;
+        background: rgba(255, 255, 255, 0.95);
+        transition: all 1s ease-in-out;
+        z-index: 100;
+      }
+
+      .beaker::before {
+        content: "";
+        position: absolute;
+        bottom: 4px;
+        left: 10%;
+        width: 80%;
+        height: 14px;
+        background: #ff1493;
+        border-radius: 2px;
+      }
+
+      .beaker.pour {
+        right: 190px;
+        transform: rotate(-55deg);
+      }
+
+      .test-tube {
+        width: 85px;
+        height: 260px;
+        border: 4px solid #ccc;
+        border-top: none;
+        border-radius: 0 0 45px 45px;
+        position: relative;
+        background: #f0fdff;
+      }
+
+      .water-layer {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 0 0 42px 42px;
+        z-index: 1;
+        overflow: hidden;
+      }
+
+      .particle {
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        background: #ff69b4;
+        border-radius: 50%;
+        z-index: 50;
+        box-shadow: 0 0 4px rgba(255, 105, 180, 0.8);
+      }
+
+      .controls button {
+        margin: 5px;
+        padding: 12px 18px;
+        cursor: pointer;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 15px;
+        transition: transform 0.1s;
+      }
+
+      .controls button:active {
+        transform: scale(0.95);
+      }
+
+      #normalBtn {
+        background: #ff69b4;
+        color: white;
+      }
+      #hotBtn {
+        background: #ff1493;
+        color: white;
+      }
+      #resetBtn {
+        background: #bdc3c7;
+        color: #333;
+      }
+
+      #status {
+        font-weight: bold;
+        color: #e91e63;
+        font-size: 18px;
+        margin-bottom: 15px;
+        height: 25px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header-section">
+        <h1>ব্যাপন (Diffusion) পরীক্ষা</h1>
+        <div class="sub-title">
+          পটাশিয়াম পারম্যাঙ্গানেট ($KMnO_4$) এর কণার ব্যাপন
+        </div>
+      </div>
+
+      <div id="status">পদ্ধতি নির্বাচন করুন</div>
+
+      <div class="tube-container">
+        <div class="beaker" id="beaker"></div>
+        <div class="test-tube" id="tube">
+          <div class="water-layer" id="water"></div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="normalBtn">স্বাভাবিক পানি</button>
+        <button id="hotBtn">গরম পানি</button>
+        <button id="resetBtn">রিসেট</button>
+      </div>
+    </div>
+
+    <script>
+      const water = document.getElementById("water");
+      const beaker = document.getElementById("beaker");
+      const statusText = document.getElementById("status");
+      const tube = document.getElementById("tube");
+      let particles = [];
+      let animationId;
+
+      function createParticles(speed) {
+        let count = 0;
+        const interval = setInterval(() => {
+          if (count >= 40) {
+            clearInterval(interval);
+            setTimeout(() => beaker.classList.remove("pour"), 500);
+            return;
+          }
+
+          const p = document.createElement("div");
+          p.className = "particle";
+          p.xPos = 15;
+          p.yPos = -115;
+          p.vx = (Math.random() - 0.5) * 1.5;
+          p.vy = 8;
+          p.opacity = 1.0;
+          p.state = "falling";
+          p.waitCounter = Math.random() * 50;
+
+          tube.appendChild(p);
+          particles.push(p);
+          count++;
+        }, 80);
+
+        animate(speed);
+      }
+
+      function animate(speed) {
+        particles.forEach((p) => {
+          if (p.state === "falling") {
+            p.yPos += p.vy;
+            if (p.yPos >= 245) {
+              p.yPos = 245;
+              p.state = "settled";
+            }
+          } else if (p.state === "settled") {
+            p.waitCounter--;
+            if (p.waitCounter <= 0) {
+              p.state = "diffusing";
+            }
+          } else if (p.state === "diffusing") {
+            p.xPos += p.vx * speed;
+            p.yPos -= Math.random() * 1.8 * speed;
+
+            if (p.yPos < 50) {
+              p.opacity -= 0.02 * speed;
+            } else {
+              p.opacity -= 0.002 * speed;
+            }
+          }
+
+          if (p.yPos > 0) {
+            if (p.xPos < 5 || p.xPos > 73) p.vx *= -1;
+          }
+
+          p.style.left = p.xPos + "px";
+          p.style.top = p.yPos + "px";
+          p.style.opacity = p.opacity;
+
+          if (p.opacity <= 0) p.remove();
+        });
+
+        let progress = parseFloat(water.dataset.progress || 0);
+        if (particles.some((p) => p.state === "diffusing") && progress < 0.7) {
+          progress += 0.001 * speed;
+          water.style.backgroundColor = `rgba(255, 105, 180, ${progress})`;
+          water.dataset.progress = progress;
+        }
+
+        animationId = requestAnimationFrame(() => animate(speed));
+      }
+
+      function startProcess(speed, text) {
+        reset();
+        statusText.innerText = text;
+        beaker.classList.add("pour");
+        setTimeout(() => createParticles(speed), 1000);
+      }
+
+      document.getElementById("normalBtn").onclick = () => {
+        startProcess(0.6, "কণাগুলো পড়ছে...");
+      };
+
+      document.getElementById("hotBtn").onclick = () => {
+        startProcess(1.8, "দ্রুত ব্যাপন শুরু হয়েছে!");
+      };
+
+      function reset() {
+        cancelAnimationFrame(animationId);
+        beaker.classList.remove("pour");
+        particles.forEach((p) => p.remove());
+        particles = [];
+        water.style.backgroundColor = "transparent";
+        water.dataset.progress = 0;
+        statusText.innerText = "পদ্ধতি নির্বাচন করুন";
+      }
+
+      document.getElementById("resetBtn").onclick = reset;
+    </script>
+  </body>
+</html>
